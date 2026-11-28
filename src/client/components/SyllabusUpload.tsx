@@ -57,7 +57,7 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
       courseID: currentCourse
         ? `${formatCourseCode(currentCourse.code)}: ${currentCourse.name}`
         : "",
-      instructor: currentCourse ? (currentCourse.semesters[0]?.syllabi[0]?.professor ?? "") : "",
+      instructor: "",
       sem: currentSemester,
       year: dayjs().startOf("year").format("YYYY-MM-DD"),
       file: null as File | null,
