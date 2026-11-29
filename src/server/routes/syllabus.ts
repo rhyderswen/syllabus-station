@@ -6,7 +6,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomUUID } from "crypto";
 import { prismaGlobal } from "~/sharedDb";
 import { S3Global } from "~/sharedS3";
-import { catalogCodeRegex, CourseData } from "~/types";
+import { catalogCodeRegex, catalogCodeRegexWithSpace, CourseData } from "~/types";
 
 let router = express.Router();
 
@@ -33,25 +33,44 @@ router.get("/list", async (req, res) => {
   if (!user || user.isBanned) return res.status(401).send("Unauthorized.");
 
   const isAdmin = user?.isAdmin;
-
-  const courseID = req.query.courseID as string;
+  const courseID = decodeURIComponent(req.query.courseID as string);
 
   if (!courseID) {
     return res.status(400).send("Missing course ID.");
   }
 
   try {
-    const syllabi = await prismaGlobal.syllabi.findMany({
-      where: {
-        courseID: courseID,
-      },
-    });
+    let syllabi;
+    let courseInfo;
 
-    const courseInfo = await prismaGlobal.course.findUnique({
-      where: {
-        id: courseID,
-      },
-    });
+    if (courseID.match(catalogCodeRegexWithSpace)) {
+      console.log("Catalog code match " + courseID);
+      syllabi = await prismaGlobal.syllabi.findMany({
+        where: {
+          course: {
+            catalogCode: courseID,
+          },
+        },
+      });
+
+      courseInfo = await prismaGlobal.course.findFirst({
+        where: {
+          catalogCode: courseID,
+        },
+      });
+    } else {
+      syllabi = await prismaGlobal.syllabi.findMany({
+        where: {
+          courseID: courseID,
+        },
+      });
+
+      courseInfo = await prismaGlobal.course.findUnique({
+        where: {
+          id: courseID,
+        },
+      });
+    }
 
     if (!courseInfo) {
       return res.status(404).send("Course not found.");
