@@ -122,7 +122,13 @@ router.get("/list", async (req, res) => {
       const [seasonA, yearA] = a.semester.split(" ");
       const [seasonB, yearB] = b.semester.split(" ");
 
-      return Number(yearA) - Number(yearB) || semesterWeight[seasonA] - semesterWeight[seasonB];
+      return Number(yearB) - Number(yearA) || semesterWeight[seasonB] - semesterWeight[seasonA];
+    });
+
+    courseData.semesters.forEach((semester) => {
+      semester.syllabi.sort((a, b) => {
+        return new Date(b.uploadDate).getTime() - new Date(a.uploadDate).getTime();
+      });
     });
 
     if (!syllabi) {
