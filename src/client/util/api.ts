@@ -66,24 +66,12 @@ export function courseQuery(courseCode: string) {
     queryKey: ["course", courseCode],
 
     queryFn: async () => {
-      const courseResponse = await authFetch(
-        `/course/catalogCode?courseID=${encodeURIComponent(courseCode)}`,
+      const response = await authFetch(
+        `/syllabus/list?courseID=${encodeURIComponent(courseCode)}`,
         {
           method: "GET",
         },
       );
-
-      const courseData: { courses: Course[] } = await courseResponse.json();
-
-      if (courseData.courses.length === 0) {
-        return null;
-      }
-
-      const courseID = courseData.courses[0].id;
-
-      const response = await authFetch(`/syllabus/list?courseID=${encodeURIComponent(courseID)}`, {
-        method: "GET",
-      });
 
       if (!response.ok) {
         throw new Error("Failed to fetch syllabi");
