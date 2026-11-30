@@ -15,7 +15,7 @@ passport.use(
     {
       version: "CAS2.0",
       ssoBaseURL: "https://login.case.edu/cas",
-      serverBaseURL: "https://localhost:3000",
+      serverBaseURL: process.env.APP_URL || "https://localhost:3000",
     },
     function (profile, done) {
       console.log("verify user: ", profile);

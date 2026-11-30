@@ -7,11 +7,12 @@ import ViteExpress from "vite-express";
 import { rateLimit, ipKeyGenerator } from "express-rate-limit";
 
 import authRouter from "./routes/auth.js";
-import syllabusRouter from "./routes/syllabus.js";
-import courseRouter from "./routes/course.js";
 import userRouter from "./routes/ban.js";
+import courseRouter from "./routes/course.js";
+import syllabusRouter from "./routes/syllabus.js";
 
 import * as fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
 
 const app = express();
@@ -89,23 +90,26 @@ app.get("/hello", (_, res) => {
   res.send("Hello Vite + React + TypeScript!");
 });
 
-let sslOptions = {};
+const isProduction = process.env.NODE_ENV === "production";
 
-try {
-  sslOptions = {
-    key: fs.readFileSync(path.resolve("./certs/localhost-key.pem")),
-    cert: fs.readFileSync(path.resolve("./certs/localhost.pem")),
-  };
-} catch (err) {
-  console.warn(
-    "⚠️ Certificates not found yet. If this is your first run, restart the server once Vite generates them.",
+let server: http.Server;
+if (isProduction) {
+  // Apache terminates TLS and proxies to this port
+  server = http.createServer(app);
+  server.listen(Number(PORT), "127.0.0.1", () => {
+    console.log(`Server running at http://127.0.0.1:${PORT}`);
+  });
+} else {
+  server = https.createServer(
+    {
+      key: fs.readFileSync(path.resolve("./certs/localhost-key.pem")),
+      cert: fs.readFileSync(path.resolve("./certs/localhost.pem")),
+    },
+    app,
   );
+  server.listen(PORT, () => {
+    console.log(`Server running at https://localhost:${PORT}`);
+  });
 }
-
-const server = https.createServer(sslOptions, app);
-
-server.listen(PORT, () => {
-  console.log(`Server running at https://localhost:${PORT}`);
-});
 
 ViteExpress.bind(app, server);
