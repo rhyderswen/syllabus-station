@@ -32,17 +32,25 @@ interface PageSlotProps {
   size: PageSize;
   root: HTMLDivElement | null;
   onFirstPageLoad: (size: PageSize) => void;
+  isLast?: boolean;
 }
 
 // only load the page when it's close to view
-function PageSlot({ pageNumber, scale, size, root, onFirstPageLoad }: PageSlotProps) {
+function PageSlot({
+  pageNumber,
+  scale,
+  size,
+  root,
+  onFirstPageLoad,
+  isLast = false,
+}: PageSlotProps) {
   const { ref, entry } = useIntersection({ root, rootMargin: "250% 0px" });
 
   return (
     <Box
       ref={ref}
       data-page={pageNumber}
-      mb="sm"
+      mb={isLast ? 0 : "sm"}
       mx="auto"
       style={{ width: size.width * scale, minHeight: size.height * scale }}
     >
@@ -268,6 +276,7 @@ const PDFViewer = ({ opened, close, syllabus }: PDFViewerProps) => {
                   <PageSlot
                     key={i + 1}
                     pageNumber={i + 1}
+                    isLast={i === numPages - 1}
                     scale={scale}
                     size={pageSize}
                     root={scrollRef.current}
