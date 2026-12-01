@@ -143,7 +143,9 @@ function SearchBar({ onSubmit, onChange, ref, ...textInputProps }: SearchBarProp
               {searchPending && <Combobox.Empty>Searching courses...</Combobox.Empty>}
 
               {!searchPending && value.trim() && courses.length === 0 && (
-                <Combobox.Empty>No courses found</Combobox.Empty>
+                <Combobox.Empty>
+                  No courses found. Try uploading a syllabus to the right to add it!
+                </Combobox.Empty>
               )}
             </>
           )}

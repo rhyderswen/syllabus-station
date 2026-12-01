@@ -77,7 +77,7 @@ export function courseQuery(courseCode: string) {
         throw new Error("Failed to fetch syllabi");
       }
 
-      return { id: courseID, ...(await response.json()) } as CourseData;
+      return (await response.json()) as CourseData;
     },
 
     staleTime: 60 * 60 * 1000, // 1 hour

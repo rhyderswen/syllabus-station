@@ -24,7 +24,8 @@
   cursor: pointer;
 }
 
-.home {
+.home,
+.errorPage {
   font-size: 20px;
 }
 
