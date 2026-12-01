@@ -49,7 +49,11 @@ const Wrapper = ({ children }: WrapperProps) => {
         <Box component="header" data-breakout bg="var(--cwrublue)" p="md">
           <Group data-container c="white" display="flex" justify="center">
             <Box className="lineUpLogo" style={{ flexShrink: 0 }}>
-              <Link to="/" style={{ display: "flex", alignItems: "center" }}>
+              <Link
+                to="/"
+                style={{ display: "flex", alignItems: "center" }}
+                onClick={() => searchBarRef.current?.clear()}
+              >
                 <Box
                   component="img"
                   src={SyllabusStationLogoFull}

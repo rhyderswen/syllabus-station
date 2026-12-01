@@ -1,5 +1,5 @@
 import { ApiError } from "@/util/api";
-import { Stack, Title } from "@mantine/core";
+import { Box, Stack, Title } from "@mantine/core";
 import { isRouteErrorResponse, Link, useRouteError } from "react-router";
 
 export default function ErrorPage() {
@@ -22,7 +22,18 @@ export default function ErrorPage() {
     return (
       <Stack className="errorPage" align="center" p="xl" ta="center">
         <Title order={1}>Error {error.status}</Title>
-        {error.message}
+        {error.status === 401 ? (
+          <Box>
+            Only logged in users can access this page. In order to view and upload syllabi, you must{" "}
+            <Link to="/login" target="_parent">
+              sign in
+            </Link>{" "}
+            with your CWRU account.
+          </Box>
+        ) : (
+          <>{error.message}</>
+        )}
+
         {error.message === "Course not found." &&
           " You can fix this by uploading a syllabus for this course! Click the button in the top right to do so."}
         <Link to="/">Go Home</Link>

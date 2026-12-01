@@ -30,6 +30,7 @@
     "cookie-parser": "^1.4.7",
     "dayjs": "^1.11.23",
     "dotenv": "^18.0.6",
+    "escape-html": "^1.0.3",
     "express": "^5.1.0",
     "express-rate-limit": "^8.7.5",
     "fuzzysort": "^4.0.2",
@@ -51,6 +52,7 @@
   "devDependencies": {
     "@types/busboy": "^1.5.5",
     "@types/cookie-parser": "^1.4.10",
+    "@types/escape-html": "^1.0.4",
     "@types/express": "^5.0.1",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^2.3.0",

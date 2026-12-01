@@ -7,7 +7,7 @@ const LoggedOutHome = () => {
       <Title order={1} mb="md">
         Welcome to <b style={{ color: "var(--cwrublue)" }}>Syllabus Station</b>!
       </Title>
-      In order to view and add syllabi, you must{" "}
+      In order to view and upload syllabi, you must{" "}
       <Link to="/login" target="_parent">
         sign in
       </Link>{" "}

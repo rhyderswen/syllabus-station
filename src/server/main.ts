@@ -6,10 +6,12 @@ import jwt from "jsonwebtoken";
 import https from "node:https";
 import ViteExpress from "vite-express";
 
-import authRouter from "./routes/auth.js";
-import userRouter from "./routes/ban.js";
-import courseRouter from "./routes/course.js";
-import syllabusRouter from "./routes/syllabus.js";
+import authRouter from "#/routes/auth.js";
+import userRouter from "#/routes/ban.js";
+import courseRouter from "#/routes/course.js";
+import syllabusRouter from "#/routes/syllabus.js";
+import { reqIsAdmin } from "#/util/checkReq.js";
+import { addCourseMeta, sitemap } from "#/util/seo.js";
 
 import * as fs from "node:fs";
 import http from "node:http";
@@ -47,6 +49,7 @@ const generalAppLimiter = rateLimit({
   max: 10000,
   keyGenerator,
   message: "Too many requests from this IP/user, please try again later.",
+  skip: reqIsAdmin,
 });
 
 const generalApiLimiter = rateLimit({
@@ -54,6 +57,7 @@ const generalApiLimiter = rateLimit({
   max: 300,
   keyGenerator,
   message: "Too many requests from this IP/user, please try again later.",
+  skip: reqIsAdmin,
 });
 
 const getSyllabiLimiter = rateLimit({
@@ -61,6 +65,7 @@ const getSyllabiLimiter = rateLimit({
   max: 500,
   keyGenerator,
   message: "Too many requests from this IP/user, please try again later.",
+  skip: reqIsAdmin,
 });
 
 const uploadLimiter = rateLimit({
@@ -68,6 +73,7 @@ const uploadLimiter = rateLimit({
   max: 25,
   keyGenerator,
   message: "Too many requests from this IP/user, please try again later.",
+  skip: reqIsAdmin,
 });
 
 app.use(generalAppLimiter);
@@ -89,6 +95,8 @@ app.use("/user", userRouter);
 app.get("/hello", (_, res) => {
   res.send("Hello Vite + React + TypeScript!");
 });
+
+app.get("/sitemap.xml", sitemap);
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -112,4 +120,5 @@ if (isProduction) {
   });
 }
 
-ViteExpress.bind(app, server);
+ViteExpress.config({ transformer: addCourseMeta });
+await ViteExpress.bind(app, server);
