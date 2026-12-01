@@ -9,11 +9,9 @@ export default function ErrorPage() {
   // Handle route errors with status codes
   if (isRouteErrorResponse(error)) {
     return (
-      <Stack className="errorPage" align="center" p="xl">
-        <Title order={1}>
-          {error.status} - {error.statusText || error.data}
-        </Title>
-        {error.status === 404 && <p>The resource you're looking for doesn't exist.</p>}
+      <Stack className="errorPage" align="center" p="xl" ta="center">
+        <Title order={1}>Error {error.status}</Title>
+        {error.status === 404 ? <>Page not found.</> : <>{error.statusText || error.data}</>}
         <Link to="/">Go Home</Link>
       </Stack>
     );
@@ -22,9 +20,11 @@ export default function ErrorPage() {
   // ApiError thrown
   if (error instanceof ApiError) {
     return (
-      <Stack className="errorPage" align="center" p="xl">
+      <Stack className="errorPage" align="center" p="xl" ta="center">
         <Title order={1}>Error {error.status}</Title>
         {error.message}
+        {error.message === "Course not found." &&
+          " You can fix this by uploading a syllabus for this course! Click the button in the top right to do so."}
         <Link to="/">Go Home</Link>
       </Stack>
     );
@@ -33,7 +33,7 @@ export default function ErrorPage() {
   // JS errors
   if (error instanceof Error) {
     return (
-      <Stack className="errorPage" align="center" p="xl">
+      <Stack className="errorPage" align="center" p="xl" ta="center">
         <Title order={1}>Oops! Something went wrong.</Title>
         {error.message}
         <Link to="/">Go Home</Link>
@@ -43,7 +43,7 @@ export default function ErrorPage() {
 
   // Fallback for unexpected errors
   return (
-    <Stack className="errorPage" align="center" p="xl">
+    <Stack className="errorPage" align="center" p="xl" ta="center">
       <Title order={1}>Oops! Something went wrong.</Title>
       <Link to="/">Go Home</Link>
     </Stack>

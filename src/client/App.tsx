@@ -63,7 +63,11 @@ async function courseLoader({ params }: LoaderFunctionArgs) {
 const router = createBrowserRouter([
   {
     element: <Layout />,
-    errorElement: <Error />,
+    errorElement: (
+      <Wrapper>
+        <Error />
+      </Wrapper>
+    ),
     children: [
       {
         path: "/",
