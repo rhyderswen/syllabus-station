@@ -8,7 +8,7 @@ import {
   TextInputProps,
   useCombobox,
 } from "@mantine/core";
-import { useDebouncedValue } from "@mantine/hooks";
+import { useDebouncedValue, useMediaQuery } from "@mantine/hooks";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { formatCourseCode } from "~/textFormatting";
@@ -37,6 +37,7 @@ function SearchBar({ onSubmit, onChange, ref, ...textInputProps }: SearchBarProp
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState("");
   const { isAuthenticated } = useAuth();
+  const isMobile = useMediaQuery("(max-width: 768px)");
 
   const searchQuery = value.trim().replace(/:/g, "");
   const [debouncedSearchQuery] = useDebouncedValue(searchQuery, 300);
@@ -90,6 +91,8 @@ function SearchBar({ onSubmit, onChange, ref, ...textInputProps }: SearchBarProp
     <Combobox
       store={combobox}
       withinPortal={false}
+      width={isMobile ? "calc(100vw - 32px)" : "target"}
+      middlewares={{ flip: false, shift: { padding: 16 } }}
       onOptionSubmit={(optionValue) => {
         const selectedCourse = courses.find((course) => course.catalogCode === optionValue);
 
