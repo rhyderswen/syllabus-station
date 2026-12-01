@@ -20,6 +20,7 @@ const LOWERCASE_WORDS = new Set([
   "from",
   "in",
   "into",
+  "is",
   "nor",
   "of",
   "on",
