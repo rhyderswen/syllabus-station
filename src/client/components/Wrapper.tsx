@@ -85,7 +85,7 @@ const Wrapper = ({ children }: WrapperProps) => {
               <List listStyleType="none">
                 <List.Item>
                   <Link to="https://github.com/rhyderswen/syllabus-station" target="_blank">
-                    Github
+                    Github (Contact Us/Contribute)
                   </Link>
                 </List.Item>
                 {isAuthenticated && (

@@ -1,10 +1,10 @@
 import cookieParser from "cookie-parser";
 import "dotenv/config";
 import express from "express";
+import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import jwt from "jsonwebtoken";
 import https from "node:https";
 import ViteExpress from "vite-express";
-import { rateLimit, ipKeyGenerator } from "express-rate-limit";
 
 import authRouter from "./routes/auth.js";
 import userRouter from "./routes/ban.js";
@@ -44,7 +44,7 @@ const keyGenerator = (req: any, res: any) => {
 
 const generalAppLimiter = rateLimit({
   windowMs: FIFTEEN_MINUTES,
-  max: 1000,
+  max: 10000,
   keyGenerator,
   message: "Too many requests from this IP/user, please try again later.",
 });

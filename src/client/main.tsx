@@ -4,16 +4,23 @@ import "./index.css";
 import App from "@/App";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { queryClient } from "@/util/api";
-import { MantineProvider } from "@mantine/core";
+import { createTheme, MantineProvider } from "@mantine/core";
 import { QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { Toaster } from "react-hot-toast";
 
+const fontFamily = '"Figtree", system-ui, Avenir, Helvetica, Arial, sans-serif';
+
+const theme = createTheme({
+  fontFamily,
+  headings: { fontFamily },
+});
+
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
-      <MantineProvider>
+      <MantineProvider theme={theme}>
         <AuthProvider>
           <Toaster />
           <App />

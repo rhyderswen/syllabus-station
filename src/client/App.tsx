@@ -3,13 +3,14 @@ import Wrapper from "@/components/Wrapper";
 import CoursePage from "@/pages/CoursePage";
 import Error from "@/pages/Error";
 import Home from "@/pages/Home";
-import { courseQuery, queryClient } from "@/util/api";
+import { ApiError, courseQuery, queryClient } from "@/util/api";
 import { Container, Loader } from "@mantine/core";
 import {
   createBrowserRouter,
   Navigate,
   Outlet,
   RouterProvider,
+  useRouteError,
   type LoaderFunctionArgs,
 } from "react-router";
 import { parseCourseCodeFromURL } from "~/textFormatting";
@@ -42,6 +43,17 @@ function BlockBanned() {
   return <Outlet />;
 }
 
+function CourseError() {
+  const error = useRouteError();
+
+  // if not signed in, navigate back to home
+  if (error instanceof ApiError && error.status === 401) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <Error />;
+}
+
 async function courseLoader({ params }: LoaderFunctionArgs) {
   const courseCode = parseCourseCodeFromURL(params.courseCode!);
 
@@ -69,7 +81,7 @@ const router = createBrowserRouter([
             path: ":courseCode", // matches /course/:courseCode
             element: <CoursePage />,
             loader: courseLoader,
-            errorElement: <Navigate to="/" replace />,
+            errorElement: <CourseError />,
           },
         ],
       },
