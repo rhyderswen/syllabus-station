@@ -116,7 +116,7 @@ const Wrapper = ({ children }: WrapperProps) => {
                 {isAdmin && <List.Item>Hi Admin!</List.Item>}
               </List>
             </Box>
-            <Box flex={2}>
+            <Box flex={2} lh={1}>
               <i>*Disclaimer</i>: Syllabi and class content are subject to change at the discretion
               of the instructor. Do not assume information from a syllabus linked here is 100%
               accurate to a course's content.
