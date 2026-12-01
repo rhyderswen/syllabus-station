@@ -4,7 +4,7 @@ import { courseQuery } from "@/util/api";
 import { Container, Stack, Title } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { formatCourseCode, parseCourseCodeFromURL } from "~/textFormatting";
 import { SyllabusData } from "~/types";
@@ -24,6 +24,14 @@ const CoursePage = () => {
     setSelectedSyllabus(syllabus);
     open();
   }
+
+  useEffect(() => {
+    if (!data) return;
+    document.title = `${data.code}: ${data.name} | Syllabus Station`;
+    return () => {
+      document.title = "Syllabus Station";
+    };
+  }, [data]);
 
   return (
     <Container className="course" p="md" w="100%">

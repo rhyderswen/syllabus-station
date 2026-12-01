@@ -2,6 +2,7 @@ import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand } from "@aws-sd
 import express from "express";
 import multer, { memoryStorage } from "multer";
 
+import { getReqUser, reqIsBanned } from "#/util/checkReq";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomUUID } from "crypto";
 import { prismaGlobal } from "~/sharedDb";
@@ -24,14 +25,8 @@ const upload = multer({
 router.get("/list", async (req, res) => {
   if (!req.user) return res.status(401).send("Unauthorized.");
 
-  const user = await prismaGlobal.user.findUnique({
-    where: {
-      id: (req.user as any).netId,
-    },
-  });
-
-  if (!user || user.isBanned) return res.status(401).send("Unauthorized.");
-
+  const user = await getReqUser(req);
+  if (user?.isBanned) return res.status(401).send("Unauthorized.");
   const isAdmin = user?.isAdmin;
   const courseID = decodeURIComponent(req.query.courseID as string);
 
@@ -163,14 +158,8 @@ router.get("/list", async (req, res) => {
 
 router.post("/upload", upload.single("file"), async (req, res) => {
   if (!req.user) return res.status(401).send("Unauthorized.");
+  if (await reqIsBanned(req)) return res.status(401).send("Unauthorized.");
   if (!req.file) return res.status(400).send("Invalid request.");
-
-  let user = await prismaGlobal.user.findUnique({
-    where: {
-      id: (req.user as any).netId,
-    },
-  });
-  if (!user || user.isBanned) return res.status(401).send("Unauthorized.");
 
   // @ts-ignore
   let { professor, semester, courseID, catalogCode, title } = req.body;
@@ -249,13 +238,7 @@ router.post("/upload", upload.single("file"), async (req, res) => {
 
 router.delete("/delete", async (req, res) => {
   if (!req.user) return res.status(401).send("Unauthorized.");
-  let user = await prismaGlobal.user.findUnique({
-    where: {
-      id: (req.user as any).netId,
-    },
-  });
-
-  if (!user || !user.isAdmin) return res.status(401).send("Unauthorized.");
+  if (await reqIsBanned(req)) return res.status(401).send("Unauthorized.");
 
   const fileId = req.query.fileId as string;
   if (!fileId) return res.status(400).send("Invalid request.");

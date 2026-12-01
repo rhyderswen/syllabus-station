@@ -1,3 +1,4 @@
+import { reqIsBanned } from "#/util/checkReq";
 import express from "express";
 import fuzzysort from "fuzzysort";
 
@@ -7,13 +8,7 @@ let router = express.Router();
 
 router.get("/search", async (req, res) => {
   if (!req.user) return res.status(401).send("Unauthorized.");
-
-  let user = await prismaGlobal.user.findUnique({
-    where: {
-      id: (req.user as any).netId,
-    },
-  });
-  if (!user || user.isBanned) return res.status(401).send("Unauthorized.");
+  if (await reqIsBanned(req)) return res.status(401).send("Unauthorized.");
 
   const courseSearch = req.query.query as string;
 
@@ -41,13 +36,7 @@ router.get("/search", async (req, res) => {
 
 router.get("/catalogCode", async (req, res) => {
   if (!req.user) return res.status(401).send("Unauthorized.");
-
-  let user = await prismaGlobal.user.findUnique({
-    where: {
-      id: (req.user as any).netId,
-    },
-  });
-  if (!user || user.isBanned) return res.status(401).send("Unauthorized.");
+  if (await reqIsBanned(req)) return res.status(401).send("Unauthorized.");
 
   const courseSearch = req.query.courseID as string;
 
@@ -73,13 +62,7 @@ router.get("/catalogCode", async (req, res) => {
 
 router.get("/listInstructors", async (req, res) => {
   if (!req.user) return res.status(401).send("Unauthorized.");
-
-  let user = await prismaGlobal.user.findUnique({
-    where: {
-      id: (req.user as any).netId,
-    },
-  });
-  if (!user || user.isBanned) return res.status(401).send("Unauthorized.");
+  if (await reqIsBanned(req)) return res.status(401).send("Unauthorized.");
 
   const course = req.query.catalogCode as string;
 

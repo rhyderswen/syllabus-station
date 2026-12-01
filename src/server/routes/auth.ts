@@ -2,6 +2,7 @@ import express from "express";
 import jwt from "jsonwebtoken";
 import passport from "passport";
 
+import { getReqUser } from "#/util/checkReq";
 import { Strategy as CasStrategy } from "@coursetable/passport-cas";
 import { prismaGlobal } from "~/sharedDb";
 
@@ -77,26 +78,12 @@ router.post(
   }),
 );
 
-router.get("/auth/checkAuth", (req, res) => {
-  if (!req.user) {
-    return res.status(401).send("Unauthorized");
-  }
-  let output = { isBanned: false, isAdmin: false };
+router.get("/auth/checkAuth", async (req, res) => {
+  if (!req.user) return res.status(401).send("Unauthorized.");
+  const user = await getReqUser(req);
+  if (!user) return res.status(401).send("Unauthorized.");
 
-  prismaGlobal.user
-    .findUnique({
-      where: { id: (req.user as any).netId },
-      select: { isBanned: true, isAdmin: true },
-    })
-    .then((user) => {
-      if (user == null) {
-        return res.status(401).send("Unauthorized");
-      }
-
-      output.isBanned = user.isBanned;
-      output.isAdmin = user.isAdmin;
-      res.status(200).send(output);
-    });
+  res.status(200).send({ isBanned: user.isBanned, isAdmin: user.isAdmin });
 });
 
 router.get("/logout", (req, res) => {
