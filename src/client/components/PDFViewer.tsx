@@ -175,7 +175,7 @@ const PDFViewer = ({ opened, close, syllabus }: PDFViewerProps) => {
           <Toolbar
             w="fit-content"
             size="lg"
-            pos="absolute"
+            pos="fixed"
             bottom={10}
             left="50%"
             style={{
@@ -231,7 +231,6 @@ const PDFViewer = ({ opened, close, syllabus }: PDFViewerProps) => {
                     title="Delete PDF"
                     onClick={deleteSyllabus}
                     className="toolbar-button danger-button"
-                    disabled={scale <= 0.5}
                   >
                     <TrashIcon size={18} weight="bold" />
                   </Toolbar.ToggleItem>
@@ -240,7 +239,6 @@ const PDFViewer = ({ opened, close, syllabus }: PDFViewerProps) => {
                     title="Ban User"
                     onClick={banUser}
                     className="toolbar-button danger-button"
-                    disabled={scale >= 2.5}
                   >
                     <GavelIcon size={18} weight="bold" />
                   </Toolbar.ToggleItem>

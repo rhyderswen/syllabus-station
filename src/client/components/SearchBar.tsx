@@ -37,7 +37,7 @@ function SearchBar({ onSubmit, onChange, ref, ...textInputProps }: SearchBarProp
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState("");
   const { isAuthenticated } = useAuth();
-  const isMobile = useMediaQuery("(max-width: 768px)");
+  const isMobile = useMediaQuery("(max-width: 767px)");
 
   const searchQuery = value.trim().replace(/:/g, "");
   const [debouncedSearchQuery] = useDebouncedValue(searchQuery, 300);

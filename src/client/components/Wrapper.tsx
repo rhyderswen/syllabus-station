@@ -19,7 +19,7 @@ const Wrapper = ({ children }: WrapperProps) => {
   const searchBarRef = useRef<SearchBarHandle>(null);
   const navigate = useNavigate();
   const location = useLocation();
-  const isMobile = useMediaQuery("(max-width: 768px)");
+  const isMobile = useMediaQuery("(max-width: 767px)");
 
   useEffect(() => {
     if (location.pathname === "/") {
@@ -94,7 +94,7 @@ const Wrapper = ({ children }: WrapperProps) => {
                 }
               }}
             >
-              Upload Syllabus
+              Upload{!isMobile && " Syllabus"}
             </Button>
           </Group>
         </Box>
