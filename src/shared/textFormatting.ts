@@ -8,14 +8,45 @@ export function formatCourseCode(courseCode: string): string {
   return `${match[1].toUpperCase()} ${match[2]}`;
 }
 
-export function formatName(name: string): string {
-  return name
-    .trim()
-    .toLocaleLowerCase()
-    .replace(
-      /(^|[\s'-])(\p{L})/gu,
-      (_, separator, letter) => separator + letter.toLocaleUpperCase(),
-    );
+const LOWERCASE_WORDS = new Set([
+  "a",
+  "an",
+  "and",
+  "as",
+  "at",
+  "but",
+  "by",
+  "for",
+  "from",
+  "in",
+  "into",
+  "nor",
+  "of",
+  "on",
+  "or",
+  "per",
+  "the",
+  "to",
+  "via",
+  "vs",
+  "with",
+]);
+const ROMAN_NUMERAL = /^(i{1,3}|iv)$/;
+
+export function formatName(title: string): string {
+  const text = title.trim().replace(/\s+/g, " ").toLocaleLowerCase();
+
+  return text.replace(/\p{L}+(?:['’]\p{L}+)*/gu, (word: string, offset: number) => {
+    if (ROMAN_NUMERAL.test(word)) return word.toLocaleUpperCase();
+
+    const before = text.slice(0, offset).trimEnd();
+    const startsPhrase = before === "" || /[:.?!(—–]$/.test(before);
+    const isLast = offset + word.length === text.length;
+
+    if (LOWERCASE_WORDS.has(word) && !startsPhrase && !isLast) return word;
+
+    return word.charAt(0).toLocaleUpperCase() + word.slice(1);
+  });
 }
 
 export function formatCourseCodeForURL(courseCode: string): string {
