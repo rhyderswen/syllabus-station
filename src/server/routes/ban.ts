@@ -7,7 +7,7 @@ let router = express.Router();
 
 router.patch("/ban", async (req, res) => {
   if (!req.user) return res.status(401).send("Unauthorized.");
-  if (await reqIsAdmin(req)) return res.status(401).send("Unauthorized.");
+  if (!(await reqIsAdmin(req))) return res.status(401).send("Unauthorized.");
 
   try {
     await prismaGlobal.user.update({

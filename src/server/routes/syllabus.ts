@@ -2,7 +2,7 @@ import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand } from "@aws-sd
 import express from "express";
 import multer, { memoryStorage } from "multer";
 
-import { getReqUser, reqIsBanned } from "#/util/checkReq";
+import { getReqUser, reqIsAdmin, reqIsBanned } from "#/util/checkReq";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomUUID } from "crypto";
 import { prismaGlobal } from "~/sharedDb";
@@ -238,7 +238,7 @@ router.post("/upload", upload.single("file"), async (req, res) => {
 
 router.delete("/delete", async (req, res) => {
   if (!req.user) return res.status(401).send("Unauthorized.");
-  if (await reqIsBanned(req)) return res.status(401).send("Unauthorized.");
+  if (!(await reqIsAdmin(req))) return res.status(401).send("Unauthorized.");
 
   const fileId = req.query.fileId as string;
   if (!fileId) return res.status(400).send("Invalid request.");
