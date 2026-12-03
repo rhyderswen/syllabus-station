@@ -8,6 +8,7 @@ import { randomUUID } from "crypto";
 import { prismaGlobal } from "~/sharedDb";
 import { S3Global } from "~/sharedS3";
 import { catalogCodeRegex, catalogCodeRegexWithSpace, CourseData } from "~/types";
+import { formatName } from "~/textFormatting";
 
 let router = express.Router();
 
@@ -28,7 +29,7 @@ router.get("/list", async (req, res) => {
   const user = await getReqUser(req);
   if (user?.isBanned) return res.status(401).send("Unauthorized.");
   const isAdmin = user?.isAdmin;
-  const courseID = decodeURIComponent(req.query.courseID as string);
+  const courseID = decodeURIComponent(req.query.courseID as string).trim();
 
   if (!courseID) {
     return res.status(400).send("Missing course ID.");
@@ -168,6 +169,33 @@ router.post("/upload", upload.single("file"), async (req, res) => {
     return res.status(400).send("Invalid request.");
   }
 
+  professor = professor.trim();
+  professor = formatName(professor);
+
+  semester = semester.trim().split();
+
+  if (semester.length !== 2) {
+    return res.status(400).send("Invalid semester.");
+  }
+
+  if (!["Fall", "Summer", "Spring"].includes(semester[0])) {
+    return res.status(400).send("Invalid semester season.");
+  }
+
+  if (semester[1].length !== 4 && Number.isInteger(Number(semester[1]))) {
+    return res.status(400).send("Invalid semester year.");
+  }
+
+  courseID = courseID.trim();
+  catalogCode = catalogCode.trim();
+
+  if (!catalogCodeRegex.test(catalogCode)) {
+    return res.status(400).send("Invalid catalog code.");
+  }
+
+  title = title.trim();
+  title = formatName(title);
+
   let course = await prismaGlobal.course.findUnique({
     where: {
       id: courseID,
@@ -176,10 +204,6 @@ router.post("/upload", upload.single("file"), async (req, res) => {
 
   if (!course) {
     courseID = randomUUID();
-
-    if (!catalogCodeRegex.test(catalogCode)) {
-      return res.status(400).send("Invalid catalog code.");
-    }
 
     await prismaGlobal.course.create({
       data: {
