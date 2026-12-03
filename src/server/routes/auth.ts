@@ -70,14 +70,6 @@ router.get("/login", passport.authenticate("cas", { session: false }), async (re
   res.redirect("/");
 });
 
-router.post(
-  "/login/password",
-  passport.authenticate("local", {
-    successRedirect: "/",
-    failureRedirect: "/login",
-  }),
-);
-
 router.get("/auth/checkAuth", async (req, res) => {
   if (!req.user) return res.status(401).send("Unauthorized.");
   const user = await getReqUser(req);

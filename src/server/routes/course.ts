@@ -10,7 +10,8 @@ router.get("/search", async (req, res) => {
   if (!req.user) return res.status(401).send("Unauthorized.");
   if (await reqIsBanned(req)) return res.status(401).send("Unauthorized.");
 
-  const courseSearch = req.query.query as string;
+  let courseSearch = req.query.query as string;
+  courseSearch = courseSearch.trim();
 
   if (!courseSearch) {
     return res.status(400).send("Missing Course ID.");
@@ -38,7 +39,7 @@ router.get("/catalogCode", async (req, res) => {
   if (!req.user) return res.status(401).send("Unauthorized.");
   if (await reqIsBanned(req)) return res.status(401).send("Unauthorized.");
 
-  const courseSearch = req.query.courseID as string;
+  const courseSearch = (req.query.courseID as string).trim();
 
   if (!courseSearch) {
     return res.status(400).send("Missing Course ID.");
@@ -64,7 +65,7 @@ router.get("/listInstructors", async (req, res) => {
   if (!req.user) return res.status(401).send("Unauthorized.");
   if (await reqIsBanned(req)) return res.status(401).send("Unauthorized.");
 
-  const course = req.query.catalogCode as string;
+  const course = (req.query.catalogCode as string).trim();
 
   if (!course) {
     return res.status(400).send("Missing Course ID.");
