@@ -1,5 +1,5 @@
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
-import express from "express";
+import express, { ErrorRequestHandler } from "express";
 import multer, { memoryStorage } from "multer";
 
 import { getReqUser, reqIsAdmin, reqIsBanned } from "#/util/checkReq";
@@ -13,7 +13,7 @@ let router = express.Router();
 
 const upload = multer({
   storage: memoryStorage(),
-  limits: { fileSize: 10000000 },
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10 MB
   fileFilter: (_req, file, cb) => {
     if (file.mimetype !== "application/pdf") {
       return cb(new Error("Invalid file type."));
@@ -156,6 +156,19 @@ router.get("/list", async (req, res) => {
   }
 });
 
+const handleUploadErrors: ErrorRequestHandler = (err, _req, res, next) => {
+  if (res.headersSent) return next(err);
+
+  if (err instanceof multer.MulterError) {
+    if (err.code === "LIMIT_FILE_SIZE") {
+      return res.status(413).send("The file must be 10 MB or smaller.");
+    }
+    return res.status(400).send("Invalid file upload.");
+  }
+
+  next(err);
+};
+
 router.post("/upload", upload.single("file"), async (req, res) => {
   if (!req.user) return res.status(401).send("Unauthorized.");
   if (await reqIsBanned(req)) return res.status(401).send("Unauthorized.");
@@ -262,4 +275,5 @@ router.delete("/delete", async (req, res) => {
   }
 });
 
+router.use(handleUploadErrors);
 export default router;
