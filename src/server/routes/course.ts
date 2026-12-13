@@ -69,7 +69,7 @@ router.get("/listInstructors", async (req, res) => {
     });
 
     if (!course) {
-      return res.status(400).send("Course not found.");
+      return res.status(404).send("Course not found.");
     }
 
     res.send({ instructors: course.syllabi });

@@ -190,7 +190,6 @@ router.post("/upload", upload.single("file"), async (req, res) => {
   const aliasesProvided = !(aliases.length === 0 || (aliases.length === 1 && aliases[0] === ""));
   if (aliasesProvided) {
     formattedAliases = [...new Set(aliases.map((a: string) => formatCourseCode(a.trim())))];
-    // If aliases were provided
     if (formattedAliases.includes(formatCourseCode(catalogCode))) {
       return res.status(400).send("Aliases cannot include the main catalog code.");
     }
