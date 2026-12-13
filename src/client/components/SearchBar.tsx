@@ -65,7 +65,7 @@ function SearchBar({ onSubmit, onChange, ref, ...textInputProps }: SearchBarProp
   const options = courses.map((course) => (
     <Combobox.Option
       value={course.catalogCode}
-      key={course.id}
+      key={course.catalogCode}
       style={{ color: "var(--cwrublue)" }}
     >
       <div>

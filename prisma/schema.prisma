@@ -26,13 +26,24 @@ model RefreshToken {
   user      User     @relation(fields: [userId], references: [id])
   expiresAt DateTime
   createdAt DateTime @default(now())
+
+  @@index([userId])
 }
 
 model Course {
-  id          String    @id @default(uuid())
-  title       String    @db.VarChar(150)
-  catalogCode String
+  id          String        @id @default(uuid())
+  title       String        @db.VarChar(150)
+  catalogCode String        @unique
   syllabi     Syllabi[]
+  aliases     CourseAlias[]
+}
+
+model CourseAlias {
+  catalogCode String @id
+  courseID    String
+  course      Course @relation(fields: [courseID], references: [id], onDelete: Cascade)
+
+  @@index([courseID])
 }
 
 model Syllabi {
@@ -46,4 +57,6 @@ model Syllabi {
   uploader   String   @db.VarChar(100)
   filename   String   @db.VarChar(150)
   user       User     @relation(fields: [uploader], references: [id])
+
+  @@index([courseID])
 }

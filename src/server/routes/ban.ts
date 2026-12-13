@@ -3,7 +3,7 @@ import express from "express";
 
 import { prismaGlobal } from "~/sharedDb";
 
-let router = express.Router();
+const router = express.Router();
 
 router.patch("/ban", async (req, res) => {
   if (!req.user) return res.status(401).send("Unauthorized.");

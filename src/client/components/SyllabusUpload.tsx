@@ -1,6 +1,6 @@
 import {
+  ApiError,
   authFetch,
-  courseByCatalogCodeQuery,
   courseQuery,
   courseSearchQuery,
   instructorSearchQuery,
@@ -18,7 +18,7 @@ import { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { useMatch } from "react-router";
 import { formatCourseCode, formatName, parseCourseCodeFromURL } from "~/textFormatting";
-import { catalogCodeRegex } from "~/types";
+import { catalogCodeRegex, catalogCodeWithTitleRegex } from "~/types";
 import FormSearchBar from "./FormSearchBar";
 
 interface SyllabusUploadProps {
@@ -26,7 +26,7 @@ interface SyllabusUploadProps {
 }
 
 function parseCourseTitle(value: string) {
-  const match = value.trim().match(/^([A-Za-z]{4}\s?\d{1,4}[A-Za-z]?)\s*:?\s+(.+)$/);
+  const match = catalogCodeWithTitleRegex.exec(value.trim());
 
   if (!match || !catalogCodeRegex.test(match[1])) {
     return null;
@@ -60,6 +60,7 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
       instructor: "",
       sem: currentSemester,
       year: dayjs().startOf("year").format("YYYY-MM-DD"),
+      aliases: "",
       file: null as File | null,
     },
 
@@ -91,6 +92,27 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
         return null;
       },
       sem: (value) => (value ? null : "Select a semester"),
+      aliases: (value, values) => {
+        if (!value.trim()) return null;
+
+        const splitValues = value.split(",").map((alias) => alias.trim());
+        if (splitValues.length > 10) {
+          return "Too many aliases provided";
+        }
+
+        const mainCode = parseCourseTitle(values.courseID)?.catalogCode;
+        const includesMainCode = splitValues.some((alias) => {
+          return formatCourseCode(alias) === mainCode;
+        });
+        if (includesMainCode) {
+          return "Aliases cannot include the main catalog code";
+        }
+
+        const valid = splitValues.every((alias) => {
+          return catalogCodeRegex.test(alias);
+        });
+        return valid ? null : "Enter valid catalog codes separated by commas";
+      },
       file: (value) => (value ? null : "Upload a syllabus"),
     },
   });
@@ -135,7 +157,7 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
   const [debouncedInstructorSearch] = useDebouncedValue(instructorSearchValue, 300);
 
   const { data: instructorOptions = [], isFetching: isInstructorFetching } = useQuery({
-    ...instructorSearchQuery(selectedCourse?.catalogCode ?? ""),
+    ...instructorSearchQuery(selectedCourse?.id ?? ""),
 
     enabled: selectedCourse !== null,
 
@@ -151,11 +173,6 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
   const submitSyllabusMutation = useMutation({
     mutationFn: async (data: FormData) => {
       const res = await authFetch("/syllabus/upload", { method: "POST", body: data });
-
-      if (!res.ok) {
-        throw new Error("Failed to upload syllabus");
-      }
-
       return res.json();
     },
 
@@ -163,6 +180,16 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
       void queryClient.invalidateQueries({
         queryKey: ["course"],
       });
+    },
+
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 409) {
+        if (error.message.startsWith("A course")) {
+          form.setFieldError("courseID", error.message);
+        } else if (error.message.startsWith("An alias")) {
+          form.setFieldError("aliases", error.message);
+        }
+      }
     },
   });
 
@@ -189,25 +216,6 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
         return;
       }
 
-      try {
-        const existingCourses = await queryClient.fetchQuery(
-          courseByCatalogCodeQuery(parsedCourse.catalogCode),
-        );
-
-        if (existingCourses.length > 0) {
-          form.setFieldError(
-            "courseID",
-            "A course with this course ID already exists. Either select it from the search results or correct this value.",
-          );
-          return;
-        }
-      } catch (error) {
-        console.error(error);
-
-        form.setFieldError("courseID", "Unable to verify course existence. Please try again.");
-        return;
-      }
-
       courseID = "NewCourse";
       catalogCode = parsedCourse.catalogCode;
       title = formatName(parsedCourse.title);
@@ -224,10 +232,7 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
     data.append("courseID", courseID);
     data.append("catalogCode", catalogCode);
     data.append("title", title);
-
-    const uploadData = data;
-
-    console.log("Syllabus upload preview:", uploadData);
+    values.aliases.split(",").forEach((alias) => data.append("aliases[]", formatCourseCode(alias)));
 
     addToasts(
       submitSyllabusMutation.mutateAsync(data, {
@@ -237,6 +242,9 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
           setSelectedCourse(null);
         },
       }),
+      undefined,
+      undefined,
+      [409],
     );
   };
 
@@ -277,6 +285,7 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
         value={form.values.courseID}
         onChange={(value) => {
           if (selectedCourse && value !== form.values.courseID) {
+            form.setFieldValue("aliases", "");
             form.setFieldValue("instructor", "");
           }
 
@@ -299,6 +308,19 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
         data-autofocus
         dontOpenOnFirstFocus
       />
+
+      {!selectedCourse && (
+        <FormSearchBar
+          label="Cross-Listed Catalog Codes (if applicable)"
+          placeholder="CSDS 132, ECSE 132, ..."
+          value={form.values.aliases}
+          onChange={(value) => {
+            form.setFieldValue("aliases", value);
+          }}
+          error={form.errors.aliases}
+          searchEnabled={false}
+        />
+      )}
 
       <FormSearchBar
         label="Instructor Name"

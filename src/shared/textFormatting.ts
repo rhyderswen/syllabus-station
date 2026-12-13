@@ -1,11 +1,12 @@
 export function formatCourseCode(courseCode: string): string {
-  const match = courseCode.match(/^([A-Za-z]{4})\s?(\d{1,4}[A-Za-z]?)$/);
+  courseCode = courseCode.replace(/\s+/g, " ").trim();
+  const match = new RegExp(/^([A-Za-z]{4})\s?(\d{1,4}[A-Za-z]?)$/).exec(courseCode);
 
   if (!match) {
     return courseCode;
   }
 
-  return `${match[1].toUpperCase()} ${match[2]}`;
+  return `${match[1].toUpperCase()} ${match[2].toUpperCase()}`;
 }
 
 const LOWERCASE_WORDS = new Set([
@@ -21,24 +22,39 @@ const LOWERCASE_WORDS = new Set([
   "in",
   "into",
   "is",
+  "its",
   "nor",
   "of",
   "on",
   "or",
   "per",
   "the",
+  "through",
   "to",
   "via",
   "vs",
   "with",
 ]);
-const ROMAN_NUMERAL = /^(i{1,3}|iv)$/;
+const UPPERCASE_WORDS = new Set([
+  "I",
+  "II",
+  "III",
+  "IV",
+  "BA",
+  "BS",
+  "MA",
+  "MS",
+  "MBA",
+  "AI",
+  "ML",
+  "CWRU",
+]);
 
 export function formatName(title: string): string {
   const text = title.trim().replace(/\s+/g, " ").toLocaleLowerCase();
 
   return text.replace(/\p{L}+(?:['’]\p{L}+)*/gu, (word: string, offset: number) => {
-    if (ROMAN_NUMERAL.test(word)) return word.toLocaleUpperCase();
+    if (UPPERCASE_WORDS.has(word)) return word.toLocaleUpperCase();
 
     const before = text.slice(0, offset).trimEnd();
     const startsPhrase = before === "" || /[:.?!(—–]$/.test(before);
@@ -55,5 +71,5 @@ export function formatCourseCodeForURL(courseCode: string): string {
 }
 
 export function parseCourseCodeFromURL(courseCode: string): string {
-  return courseCode.replace(/_/g, " ");
+  return courseCode.replaceAll("_", " ");
 }

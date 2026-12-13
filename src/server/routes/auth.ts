@@ -6,7 +6,7 @@ import { getReqUser } from "#/util/checkReq";
 import { Strategy as CasStrategy } from "@coursetable/passport-cas";
 import { prismaGlobal } from "~/sharedDb";
 
-let router = express.Router();
+const router = express.Router();
 const refreshTokenTTLms = 7 * 24 * 60 * 60 * 1000;
 const tokenLifetime = "15m";
 const refreshTokenExpiry = "7d";
@@ -69,14 +69,6 @@ router.get("/login", passport.authenticate("cas", { session: false }), async (re
 
   res.redirect("/");
 });
-
-router.post(
-  "/login/password",
-  passport.authenticate("local", {
-    successRedirect: "/",
-    failureRedirect: "/login",
-  }),
-);
 
 router.get("/auth/checkAuth", async (req, res) => {
   if (!req.user) return res.status(401).send("Unauthorized.");

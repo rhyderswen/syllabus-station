@@ -61,13 +61,13 @@ export async function authFetch(input: string, init: RequestInit = {}): Promise<
   return res;
 }
 
-export function courseQuery(courseCode: string) {
+export function courseQuery(catalogCode: string) {
   return queryOptions({
-    queryKey: ["course", courseCode],
+    queryKey: ["course", catalogCode],
 
     queryFn: async () => {
       const response = await authFetch(
-        `/syllabus/list?courseID=${encodeURIComponent(courseCode)}`,
+        `/syllabus/list?catalogCode=${encodeURIComponent(catalogCode)}`,
         {
           method: "GET",
         },
@@ -102,13 +102,13 @@ export function courseSearchQuery(query: string) {
   });
 }
 
-export function instructorSearchQuery(catalogCode: string) {
+export function instructorSearchQuery(courseID: string) {
   return queryOptions({
-    queryKey: ["course", "instructors", catalogCode],
+    queryKey: ["course", "instructors", courseID],
 
     queryFn: async ({ signal }) => {
       const response = await authFetch(
-        `/course/listInstructors?catalogCode=${encodeURIComponent(catalogCode)}`,
+        `/course/listInstructors?courseID=${encodeURIComponent(courseID)}`,
         {
           signal,
         },
@@ -123,26 +123,5 @@ export function instructorSearchQuery(catalogCode: string) {
     },
 
     staleTime: 5 * 60 * 1000,
-  });
-}
-
-export function courseByCatalogCodeQuery(catalogCode: string) {
-  return queryOptions({
-    queryKey: ["course", "catalogCode", catalogCode],
-
-    queryFn: async () => {
-      const response = await authFetch(
-        `/course/catalogCode?courseID=${encodeURIComponent(catalogCode)}`,
-        {
-          method: "GET",
-        },
-      );
-
-      const data: { courses: Course[] } = await response.json();
-
-      return data.courses;
-    },
-
-    staleTime: 0,
   });
 }
