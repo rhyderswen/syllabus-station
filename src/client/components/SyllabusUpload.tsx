@@ -117,7 +117,7 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
       : null,
   );
 
-  const courseSearchValue = form.values.courseID.trim().replace(/:/g, "");
+  const courseSearchValue = form.values.courseID.trim().replaceAll(":", "");
 
   const [debouncedCourseSearch] = useDebouncedValue(courseSearchValue, 300);
 
@@ -183,7 +183,7 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
     },
   });
 
-  const handleSubmit = async (values: typeof form.values) => {
+  const handleSubmit = (values: typeof form.values) => {
     if (!values.file) {
       return;
     }

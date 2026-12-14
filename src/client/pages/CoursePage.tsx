@@ -327,8 +327,8 @@ const CoursePage = () => {
               </Group>
             </Box>
           </Modal>
-          <Affix position={{ top: 15, right: 15 }} pos="absolute" withinPortal={false}>
-            <ActionIcon bg="var(--danger)" onClick={handleOpenAdmin} size="lg">
+          <Affix position={{ top: 20, right: 15 }} pos="absolute" withinPortal={false}>
+            <ActionIcon bg="var(--cwrutrueblue)" onClick={handleOpenAdmin} size="lg">
               <PencilSimpleIcon style={{ width: "70%", height: "70%" }} />
             </ActionIcon>
           </Affix>

@@ -77,7 +77,7 @@ const Wrapper = ({ children }: WrapperProps) => {
               placeholder="Search for a course..."
               disabled={isBanned}
               onSubmit={(course) => {
-                navigate(`/course/${formatCourseCodeForURL(course.catalogCode)}`);
+                void navigate(`/course/${formatCourseCodeForURL(course.catalogCode)}`);
               }}
               ref={searchBarRef}
             />
