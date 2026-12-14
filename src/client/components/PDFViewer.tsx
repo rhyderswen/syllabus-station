@@ -171,7 +171,7 @@ const PDFViewer = ({ opened, close, syllabus }: PDFViewerProps) => {
       }}
     >
       <Box pos="relative">
-        {syllabus && numPages > 0 && (
+        {(isAdmin || (syllabus && numPages > 0)) && (
           <Toolbar
             w="fit-content"
             size="lg"
