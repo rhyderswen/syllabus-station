@@ -31,7 +31,7 @@ export default function ErrorPage() {
         {error.status === 401 ? (
           <Box>
             Only logged in users can access this page. In order to view and upload syllabi, you must{" "}
-            <Link to="/login" target="_parent">
+            <Link to={`/login?returnTo=${encodeURIComponent(location.pathname)}`} target="_parent">
               sign in
             </Link>{" "}
             with your CWRU account.
