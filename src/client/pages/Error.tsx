@@ -1,9 +1,11 @@
+import { useAuth } from "@/contexts/AuthContext";
 import { ApiError } from "@/util/api";
 import { Box, Stack, Title } from "@mantine/core";
-import { isRouteErrorResponse, Link, useRouteError } from "react-router";
+import { isRouteErrorResponse, Link, Navigate, useRouteError } from "react-router";
 
 export default function ErrorPage() {
   const error = useRouteError();
+  const { isBanned } = useAuth();
   console.log(error);
 
   // Handle route errors with status codes
@@ -19,6 +21,10 @@ export default function ErrorPage() {
 
   // ApiError thrown
   if (error instanceof ApiError) {
+    if (error.status === 401 && isBanned) {
+      return <Navigate to="/" replace={true} />;
+    }
+
     return (
       <Stack className="errorPage" align="center" p="xl" ta="center">
         <Title order={1}>Error {error.status}</Title>

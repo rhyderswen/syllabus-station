@@ -1,10 +1,16 @@
 import { reqIsAdmin, reqIsBanned } from "#/util/checkReq";
+import { catalogCodeExists, catalogCodeExistsMultiple } from "#/util/dupes";
+import { DeleteObjectsCommand } from "@aws-sdk/client-s3";
+import { Prisma } from "@prisma/client";
+import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
 import express from "express";
 import fuzzysort from "fuzzysort";
 import multer from "multer";
 
 import { prismaGlobal } from "~/sharedDb";
-import { formatCourseCode } from "~/textFormatting";
+import { S3Global } from "~/sharedS3";
+import { formatCourseCode, formatName } from "~/textFormatting";
+import { catalogCodeRegex } from "~/types";
 
 const router = express.Router();
 
@@ -99,16 +105,9 @@ router.post("/addAliases", multer().none(), async (req, res) => {
     const course = await prismaGlobal.course.findUnique({ where: { id: courseID } });
     if (!course) return res.status(404).send("Course not found.");
 
-    const aliasesTaken = await prismaGlobal.course.findFirst({
-      where: {
-        OR: [
-          { catalogCode: { in: formattedAliases } },
-          { aliases: { some: { catalogCode: { in: formattedAliases } } } },
-        ],
-      },
-    });
-
-    if (aliasesTaken) return res.status(409).send("An alias is already used by another course.");
+    if (await catalogCodeExistsMultiple(formattedAliases)) {
+      return res.status(409).send("An alias is already used by another course.");
+    }
 
     const aliasData = aliases.map((alias: string) => ({
       catalogCode: formatCourseCode(alias),
@@ -119,10 +118,143 @@ router.post("/addAliases", multer().none(), async (req, res) => {
       data: aliasData,
     });
 
-    res.send("Success!");
+    res.sendStatus(204);
   } catch (error) {
     console.error(error);
     return res.status(500).send("Server Error.");
+  }
+});
+
+router.patch("/changeName", multer().none(), async (req, res) => {
+  if (!req.user) return res.status(401).send("Unauthorized.");
+  if (!(await reqIsAdmin(req))) return res.status(401).send("Unauthorized.");
+
+  let { courseID, catalogCode, title } = req.body ?? {};
+  if (!courseID || !catalogCode || !title) {
+    return res.status(400).send("Invalid request.");
+  }
+  if (!catalogCodeRegex.test(catalogCode)) {
+    return res.status(400).send("Invalid catalog code.");
+  }
+
+  try {
+    const course = await prismaGlobal.course.findUnique({ where: { id: courseID } });
+    if (!course) return res.status(404).send("Course not found.");
+
+    if (course.catalogCode !== catalogCode && (await catalogCodeExists(catalogCode))) {
+      return res.status(409).send("A course with this catalog code already exists.");
+    }
+
+    await prismaGlobal.course.update({
+      where: { id: courseID },
+      data: {
+        catalogCode: formatCourseCode(catalogCode),
+        title: formatName(title),
+      },
+    });
+
+    res.sendStatus(204);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).send("Server Error.");
+  }
+});
+
+router.delete("/delete", async (req, res) => {
+  if (!req.user) return res.status(401).send("Unauthorized.");
+  if (!(await reqIsAdmin(req))) return res.status(401).send("Unauthorized.");
+
+  const courseID = req.query.courseID as string;
+  if (!courseID) {
+    return res.status(400).send("Missing Course ID.");
+  }
+
+  try {
+    const syllabi = await prismaGlobal.syllabi.findMany({
+      where: { courseID },
+      select: { fileID: true },
+    });
+
+    await prismaGlobal.course.delete({
+      where: { id: courseID },
+    });
+
+    if (syllabi.length > 0) {
+      try {
+        await S3Global.send(
+          new DeleteObjectsCommand({
+            Bucket: "syllabus-station",
+            Delete: { Objects: syllabi.map((s) => ({ Key: `${s.fileID}.pdf` })) },
+          }),
+        );
+      } catch (s3Error) {
+        console.error("Course deleted, but R2 deletions failed:", s3Error);
+      }
+    }
+
+    res.sendStatus(204);
+  } catch (error) {
+    if (error instanceof PrismaClientKnownRequestError && error.code === "P2025") {
+      return res.status(404).send("Course not found.");
+    } else {
+      console.error(error);
+      return res.status(500).send("Server Error.");
+    }
+  }
+});
+
+router.delete("/deleteAlias", async (req, res) => {
+  if (!req.user) return res.status(401).send("Unauthorized.");
+  if (!(await reqIsAdmin(req))) return res.status(401).send("Unauthorized.");
+
+  const catalogCode = req.query.catalogCode as string;
+  if (!catalogCode) {
+    return res.status(400).send("Missing catalog code.");
+  }
+  if (!catalogCodeRegex.test(catalogCode)) {
+    return res.status(400).send("Invalid catalog code.");
+  }
+
+  try {
+    const mainAlias = await prismaGlobal.course.findFirst({
+      where: { catalogCode },
+      include: { aliases: true },
+    });
+
+    if (mainAlias) {
+      if (mainAlias.aliases.length == 0) {
+        return res
+          .status(422)
+          .send(
+            "There are no aliases to replace this course with. Please add an alias before deleting the main catalog code or delete the course entirely.",
+          );
+      }
+
+      const newCode = mainAlias.aliases[0].catalogCode;
+      await prismaGlobal.$transaction(
+        async (tx) => {
+          await tx.courseAlias.delete({ where: { catalogCode: newCode } });
+          await tx.course.update({
+            where: { id: mainAlias.id },
+            data: { catalogCode: newCode },
+          });
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      );
+    } else {
+      await prismaGlobal.courseAlias.delete({
+        where: { catalogCode },
+      });
+    }
+
+    res.sendStatus(204);
+  } catch (error) {
+    if (error instanceof PrismaClientKnownRequestError && error.code === "P2025") {
+      return res.status(404).send("Catalog code not found.");
+    } else {
+      console.error(error);
+      return res.status(500).send("Server Error.");
+    }
   }
 });
 

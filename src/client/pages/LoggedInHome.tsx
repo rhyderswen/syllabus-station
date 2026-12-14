@@ -10,8 +10,8 @@ const LoggedInHome = () => {
       </Title>
       {isBanned ? (
         <>
-          You've been banned! If you believe that this is a mistake, please contact one of the
-          maintainers on Github.
+          You've been banned! If you believe that this is a mistake, please contact{" "}
+          <a href="mailto:syllabus@case.edu">syllabus@case.edu</a>.
         </>
       ) : (
         <>

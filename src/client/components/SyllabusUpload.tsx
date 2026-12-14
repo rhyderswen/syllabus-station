@@ -7,7 +7,7 @@ import {
   queryClient,
 } from "@/util/api";
 import { addToasts } from "@/util/feedback";
-import { Box, Button, Group, Paper, Select, Text } from "@mantine/core";
+import { Box, Button, Group, Paper, Select, TagsInput, Text } from "@mantine/core";
 import { YearPickerInput } from "@mantine/dates";
 import { useForm } from "@mantine/form";
 import { useDebouncedValue } from "@mantine/hooks";
@@ -17,25 +17,17 @@ import dayjs from "dayjs";
 import { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { useMatch } from "react-router";
-import { formatCourseCode, formatName, parseCourseCodeFromURL } from "~/textFormatting";
-import { catalogCodeRegex, catalogCodeWithTitleRegex } from "~/types";
+import {
+  formatCourseCode,
+  formatName,
+  parseCourseCodeFromURL,
+  parseCourseTitle,
+} from "~/textFormatting";
+import { catalogCodeRegex } from "~/types";
 import FormSearchBar from "./FormSearchBar";
 
 interface SyllabusUploadProps {
   onClose: () => void;
-}
-
-function parseCourseTitle(value: string) {
-  const match = catalogCodeWithTitleRegex.exec(value.trim());
-
-  if (!match || !catalogCodeRegex.test(match[1])) {
-    return null;
-  }
-
-  return {
-    catalogCode: formatCourseCode(match[1]),
-    title: match[2].trim(),
-  };
 }
 
 const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
@@ -60,7 +52,7 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
       instructor: "",
       sem: currentSemester,
       year: dayjs().startOf("year").format("YYYY-MM-DD"),
-      aliases: "",
+      aliases: [] as string[],
       file: null as File | null,
     },
 
@@ -93,22 +85,20 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
       },
       sem: (value) => (value ? null : "Select a semester"),
       aliases: (value, values) => {
-        if (!value.trim()) return null;
-
-        const splitValues = value.split(",").map((alias) => alias.trim());
-        if (splitValues.length > 10) {
+        if (value.length === 0) return null;
+        if (value.length > 10) {
           return "Too many aliases provided";
         }
 
         const mainCode = parseCourseTitle(values.courseID)?.catalogCode;
-        const includesMainCode = splitValues.some((alias) => {
+        const includesMainCode = value.some((alias) => {
           return formatCourseCode(alias) === mainCode;
         });
         if (includesMainCode) {
           return "Aliases cannot include the main catalog code";
         }
 
-        const valid = splitValues.every((alias) => {
+        const valid = value.every((alias) => {
           return catalogCodeRegex.test(alias);
         });
         return valid ? null : "Enter valid catalog codes separated by commas";
@@ -232,7 +222,7 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
     data.append("courseID", courseID);
     data.append("catalogCode", catalogCode);
     data.append("title", title);
-    values.aliases.split(",").forEach((alias) => data.append("aliases[]", formatCourseCode(alias)));
+    values.aliases.forEach((alias) => data.append("aliases[]", formatCourseCode(alias)));
 
     addToasts(
       submitSyllabusMutation.mutateAsync(data, {
@@ -285,7 +275,7 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
         value={form.values.courseID}
         onChange={(value) => {
           if (selectedCourse && value !== form.values.courseID) {
-            form.setFieldValue("aliases", "");
+            form.setFieldValue("aliases", []);
             form.setFieldValue("instructor", "");
           }
 
@@ -310,15 +300,17 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
       />
 
       {!selectedCourse && (
-        <FormSearchBar
+        <TagsInput
           label="Cross-Listed Catalog Codes (if applicable)"
-          placeholder="CSDS 132, ECSE 132, ..."
+          placeholder={form.values.aliases.length === 0 ? "CSDS 132, ECSE 132, ..." : ""}
           value={form.values.aliases}
           onChange={(value) => {
             form.setFieldValue("aliases", value);
           }}
           error={form.errors.aliases}
-          searchEnabled={false}
+          clearable
+          clearButtonProps={{ size: "md" }}
+          maxTags={10}
         />
       )}
 
