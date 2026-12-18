@@ -67,7 +67,9 @@ router.get("/login", passport.authenticate("cas", { session: false }), async (re
     },
   });
 
-  res.redirect("/");
+  const returnTo = req.query.returnTo;
+  const safe = typeof returnTo === "string" && /^\/(?![/\\])/.test(returnTo);
+  res.redirect(safe ? returnTo : "/");
 });
 
 router.get("/auth/checkAuth", async (req, res) => {

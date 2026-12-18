@@ -90,7 +90,10 @@ const Wrapper = ({ children }: WrapperProps) => {
                 if (isAuthenticated) {
                   open();
                 } else {
-                  window.open("/login", "_parent");
+                  window.open(
+                    `/login?returnTo=${encodeURIComponent(location.pathname)}`,
+                    "_parent",
+                  );
                 }
               }}
             >
