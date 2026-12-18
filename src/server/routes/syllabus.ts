@@ -4,12 +4,13 @@ import multer, { memoryStorage } from "multer";
 
 import { getReqUser, reqIsAdmin, reqIsBanned } from "#/util/checkReq";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { randomUUID } from "crypto";
+import { randomUUID } from "node:crypto";
 import { prismaGlobal } from "~/sharedDb";
 import { S3Global } from "~/sharedS3";
+import { formatCourseCode, formatName } from "~/textFormatting";
 import { catalogCodeRegex, catalogCodeRegexWithSpace, CourseData } from "~/types";
 
-let router = express.Router();
+const router = express.Router();
 
 const upload = multer({
   storage: memoryStorage(),
@@ -28,53 +29,33 @@ router.get("/list", async (req, res) => {
   const user = await getReqUser(req);
   if (user?.isBanned) return res.status(401).send("Unauthorized.");
   const isAdmin = user?.isAdmin;
-  const courseID = decodeURIComponent(req.query.courseID as string);
+  const catalogCode = decodeURIComponent(req.query.catalogCode as string).trim();
 
-  if (!courseID) {
-    return res.status(400).send("Missing course ID.");
+  if (!catalogCode) {
+    return res.status(400).send("Missing catalog code.");
+  }
+
+  if (!new RegExp(catalogCodeRegexWithSpace).exec(catalogCode)) {
+    return res.status(400).send("Invalid catalog code.");
   }
 
   try {
-    let syllabi;
-    let courseInfo;
-
-    if (courseID.match(catalogCodeRegexWithSpace)) {
-      console.log("Catalog code match " + courseID);
-      syllabi = await prismaGlobal.syllabi.findMany({
-        where: {
-          course: {
-            catalogCode: courseID,
-          },
-        },
-      });
-
-      courseInfo = await prismaGlobal.course.findFirst({
-        where: {
-          catalogCode: courseID,
-        },
-      });
-    } else {
-      syllabi = await prismaGlobal.syllabi.findMany({
-        where: {
-          courseID: courseID,
-        },
-      });
-
-      courseInfo = await prismaGlobal.course.findUnique({
-        where: {
-          id: courseID,
-        },
-      });
-    }
+    const courseInfo = await prismaGlobal.course.findFirst({
+      where: { OR: [{ catalogCode }, { aliases: { some: { catalogCode } } }] },
+      include: { syllabi: true, aliases: true },
+    });
 
     if (!courseInfo) {
       return res.status(404).send("Course not found.");
     }
 
+    const syllabi = courseInfo.syllabi;
+
     let courseData: CourseData = {
       id: courseInfo.id,
       name: courseInfo.title,
-      code: courseInfo.catalogCode,
+      code: catalogCode,
+      aliases: courseInfo.aliases.map((alias) => alias.catalogCode).concat(courseInfo.catalogCode),
       semesters: [],
     };
 
@@ -175,10 +156,46 @@ router.post("/upload", upload.single("file"), async (req, res) => {
   if (!req.file) return res.status(400).send("Invalid request.");
 
   // @ts-ignore
-  let { professor, semester, courseID, catalogCode, title } = req.body;
+  let { professor, semester, courseID, catalogCode, title, aliases = [] } = req.body ?? {};
 
   if (!professor || !semester || !courseID || !catalogCode || !title) {
     return res.status(400).send("Invalid request.");
+  }
+
+  professor = formatName(professor);
+  title = formatName(title);
+
+  semester = semester.trim();
+  const semesterSplit = semester.split(" ");
+  if (semesterSplit.length !== 2) {
+    return res.status(400).send("Invalid semester.");
+  }
+  if (!["Spring", "Summer", "Fall"].includes(semesterSplit[0])) {
+    return res.status(400).send("Invalid semester.");
+  }
+  if (semesterSplit[1].length !== 4 || !Number.isInteger(Number(semesterSplit[1]))) {
+    return res.status(400).send("Invalid semester.");
+  }
+
+  if (!catalogCodeRegex.test(catalogCode)) {
+    return res.status(400).send("Invalid catalog code.");
+  }
+
+  console.log(aliases);
+
+  if (!Array.isArray(aliases)) {
+    return res.status(400).send("Invalid aliases.");
+  }
+  let formattedAliases: string[] = [];
+  const aliasesProvided = !(aliases.length === 0 || (aliases.length === 1 && aliases[0] === ""));
+  if (aliasesProvided) {
+    formattedAliases = [...new Set(aliases.map((a: string) => formatCourseCode(a.trim())))];
+    if (formattedAliases.includes(formatCourseCode(catalogCode))) {
+      return res.status(400).send("Aliases cannot include the main catalog code.");
+    }
+    if (formattedAliases.length > 10) {
+      return res.status(400).send("Too many aliases provided.");
+    }
   }
 
   let course = await prismaGlobal.course.findUnique({
@@ -188,19 +205,49 @@ router.post("/upload", upload.single("file"), async (req, res) => {
   });
 
   if (!course) {
-    courseID = randomUUID();
+    const courses = await prismaGlobal.course.findMany({
+      where: { OR: [{ catalogCode }, { aliases: { some: { catalogCode } } }] },
+    });
 
-    if (!catalogCodeRegex.test(catalogCode)) {
-      return res.status(400).send("Invalid catalog code.");
+    if (courses.length > 0) {
+      return res
+        .status(409)
+        .send("A course with this catalog code already exists. Please use its ID instead.");
     }
+
+    if (aliasesProvided) {
+      const aliasesTaken = await prismaGlobal.course.findFirst({
+        where: {
+          OR: [
+            { catalogCode: { in: formattedAliases } },
+            { aliases: { some: { catalogCode: { in: formattedAliases } } } },
+          ],
+        },
+      });
+
+      if (aliasesTaken) return res.status(409).send("An alias is already used by another course.");
+    }
+
+    courseID = randomUUID();
 
     await prismaGlobal.course.create({
       data: {
         id: courseID,
-        catalogCode: catalogCode,
+        catalogCode: formatCourseCode(catalogCode),
         title: title,
       },
     });
+
+    if (aliasesProvided) {
+      const aliasData = formattedAliases.map((alias: string) => ({
+        catalogCode: alias,
+        courseID: courseID,
+      }));
+
+      await prismaGlobal.courseAlias.createMany({
+        data: aliasData,
+      });
+    }
   }
 
   let fileID = randomUUID();

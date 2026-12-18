@@ -2,6 +2,7 @@ export interface CourseData {
   id: string;
   name: string;
   code: string;
+  aliases: string[];
   semesters: SemesterData[];
 }
 
@@ -26,5 +27,15 @@ export interface Course {
   catalogCode: string;
 }
 
-export const catalogCodeRegex = new RegExp("^[A-Za-z]{4}\\s?\\d{1,4}[A-Za-z]?$");
-export const catalogCodeRegexWithSpace = new RegExp("^[A-Za-z]{4}\\s\\d{1,4}[A-Za-z]?$");
+const coursedepartmentPattern = /[A-Za-z]{4}/.source;
+const courseNumberPattern = /\d{1,4}[A-Za-z]?/.source;
+
+export const catalogCodeRegex = new RegExp(
+  String.raw`${coursedepartmentPattern}\s?${courseNumberPattern}`,
+);
+export const catalogCodeRegexWithSpace = new RegExp(
+  String.raw`${coursedepartmentPattern}\s${courseNumberPattern}`,
+);
+export const catalogCodeWithTitleRegex = new RegExp(
+  String.raw`^(${catalogCodeRegex.source})\s*:?\s+(.+)$`,
+);

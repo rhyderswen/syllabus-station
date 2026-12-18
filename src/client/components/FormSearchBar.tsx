@@ -20,8 +20,8 @@ export interface FormSearchBarProps extends Omit<TextInputProps, "onChange" | "o
   value: string;
   onChange: (value: string) => void;
   onSelect?: (option: SearchOption) => void;
-  options: SearchOption[];
-  isLoading: boolean;
+  options?: SearchOption[];
+  isLoading?: boolean;
   minSearchLength?: number;
   searchEnabled?: boolean;
   dontOpenOnFirstFocus?: boolean;
@@ -31,8 +31,8 @@ function FormSearchBar({
   value,
   onChange,
   onSelect,
-  options,
-  isLoading,
+  options = [],
+  isLoading = false,
   minSearchLength = 1,
   searchEnabled = true,
   dontOpenOnFirstFocus = false,

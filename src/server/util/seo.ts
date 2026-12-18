@@ -1,7 +1,7 @@
 import escapeHTML from "escape-html";
 import type express from "express";
 import { prismaGlobal } from "~/sharedDb";
-import { formatCourseCodeForURL, parseCourseCodeFromURL } from "~/textFormatting";
+import { formatCourseCode, formatCourseCodeForURL, parseCourseCodeFromURL } from "~/textFormatting";
 
 const siteURL = process.env.APP_URL || "https://localhost:3000";
 
@@ -17,15 +17,18 @@ export async function addCourseMeta(html: string, req: express.Request) {
 
   try {
     const code = parseCourseCodeFromURL(decodeURIComponent(match[1]));
-    const course = await prismaGlobal.course.findFirst({ where: { catalogCode: code } });
+    const course = await prismaGlobal.course.findFirst({
+      where: { OR: [{ catalogCode: code }, { aliases: { some: { catalogCode: code } } }] },
+    });
 
     if (!course) {
       return html.replace("</head>", () => `<meta name="robots" content="noindex" /></head>`);
     }
 
-    const title = escapeHTML(`${course.catalogCode}: ${course.title} | Syllabus Station`);
-    const description = escapeHTML(`CWRU Syllabi for ${course.catalogCode}: ${course.title}`);
-    const url = `${siteURL}/course/${encodeURIComponent(formatCourseCodeForURL(course.catalogCode))}`;
+    const formattedCode = formatCourseCode(code);
+    const title = escapeHTML(`${formattedCode}: ${course.title} | Syllabus Station`);
+    const description = escapeHTML(`CWRU Syllabi for ${formattedCode}: ${course.title}`);
+    const url = `${siteURL}/course/${encodeURIComponent(formatCourseCodeForURL(code))}`;
 
     html = html.replace(/<title>.*?<\/title>/, () => `<title>${title}</title>`);
     html = setMeta(html, "og:title", title);
@@ -45,9 +48,15 @@ export async function addCourseMeta(html: string, req: express.Request) {
 
 export async function sitemap(_req: express.Request, res: express.Response) {
   try {
-    const courses = await prismaGlobal.course.findMany({ select: { catalogCode: true } });
+    const [courses, aliases] = await Promise.all([
+      prismaGlobal.course.findMany({ select: { catalogCode: true } }),
+      prismaGlobal.courseAlias.findMany({ select: { catalogCode: true } }),
+    ]);
+
     const paths = new Set(
-      courses.map((c) => `/course/${encodeURIComponent(formatCourseCodeForURL(c.catalogCode))}`),
+      [...courses, ...aliases].map(
+        (c) => `/course/${encodeURIComponent(formatCourseCodeForURL(c.catalogCode))}`,
+      ),
     );
     const urls = ["/", ...paths].map((p) => `<url><loc>${escapeHTML(siteURL + p)}</loc></url>`);
 

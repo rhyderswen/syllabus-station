@@ -34,6 +34,9 @@ async function main() {
       id: "f0bd28a7-ffb9-4015-a62f-9523b723e1f5",
       title: "Programming in Java",
       catalogCode: "CSDS 132",
+      aliases: {
+        create: [{ catalogCode: "ECSE 132" }],
+      },
     },
   });
 

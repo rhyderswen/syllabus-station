@@ -1,13 +1,13 @@
-### 🛠️ Changes in this PR:
+### 🛠️ Changes in this PR
 
 - change 1
 
-### 🧠 Rationale:
+### 🧠 Rationale
 
 [Were there any trade-offs you had to weigh? Alternative approaches considered? Things you want people to look at?]
 
-### ✅ Steps to test:
+### ✅ Steps to test
 
 - step 1
 
-### 📸 Screenshots/Videos:
+### 📸 Screenshots/Videos
