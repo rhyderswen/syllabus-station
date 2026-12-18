@@ -129,26 +129,61 @@ router.patch("/changeName", multer().none(), async (req, res) => {
   if (!req.user) return res.status(401).send("Unauthorized.");
   if (!(await reqIsAdmin(req))) return res.status(401).send("Unauthorized.");
 
-  let { courseID, catalogCode, title } = req.body ?? {};
-  if (!courseID || !catalogCode || !title) {
+  let { courseID, catalogCode, title, aliasToChange } = req.body ?? {};
+  if (!courseID || !catalogCode || !title || !aliasToChange) {
     return res.status(400).send("Invalid request.");
   }
   if (!catalogCodeRegex.test(catalogCode)) {
     return res.status(400).send("Invalid catalog code.");
   }
+  if (!catalogCodeRegex.test(aliasToChange)) {
+    return res.status(400).send("Invalid alias to change.");
+  }
+
+  catalogCode = formatCourseCode(catalogCode);
+  aliasToChange = formatCourseCode(aliasToChange);
 
   try {
-    const course = await prismaGlobal.course.findUnique({ where: { id: courseID } });
+    const course = await prismaGlobal.course.findUnique({
+      where: { id: courseID },
+      include: { aliases: true },
+    });
     if (!course) return res.status(404).send("Course not found.");
 
-    if (course.catalogCode !== catalogCode && (await catalogCodeExists(catalogCode))) {
-      return res.status(409).send("A course with this catalog code already exists.");
+    // if changing catalog code
+    if (
+      course.catalogCode !== catalogCode &&
+      !course.aliases.some((a) => a.catalogCode === catalogCode)
+    ) {
+      if (await catalogCodeExists(catalogCode)) {
+        return res.status(409).send("A course with this catalog code already exists.");
+      }
+
+      if (aliasToChange === course.catalogCode) {
+        await prismaGlobal.course.update({
+          where: { id: courseID },
+          data: {
+            catalogCode: catalogCode,
+          },
+        });
+      } else {
+        const alias = await prismaGlobal.courseAlias.findUnique({
+          where: { catalogCode: aliasToChange },
+        });
+        if (!alias) return res.status(404).send("Alias not found.");
+
+        await prismaGlobal.courseAlias.update({
+          where: { catalogCode: aliasToChange },
+          data: {
+            catalogCode: catalogCode,
+          },
+        });
+      }
     }
 
     await prismaGlobal.course.update({
       where: { id: courseID },
       data: {
-        catalogCode: formatCourseCode(catalogCode),
         title: formatName(title),
       },
     });

@@ -191,9 +191,16 @@ const CoursePage = () => {
       titleData.append("courseID", data.id);
       titleData.append("catalogCode", catalogCode);
       titleData.append("title", title);
+      titleData.append("aliasToChange", data.code);
 
       addToasts(
-        changeNameMutation.mutateAsync(titleData),
+        changeNameMutation.mutateAsync(titleData, {
+          onSuccess: () => {
+            if (catalogCode !== data.code) {
+              void navigate(`/course/${formatCourseCodeForURL(catalogCode)}`, { replace: true });
+            }
+          },
+        }),
         "Submitting course name change...",
         "Course name changed successfully!",
       );

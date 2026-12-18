@@ -245,7 +245,7 @@ const PDFViewer = ({ opened, close, syllabus }: PDFViewerProps) => {
                 </Toolbar.ToggleGroup>
 
                 <Text size="sm" mr={6}>
-                  {syllabus?.uploader ?? "Uknown"}
+                  {syllabus?.uploader ?? "Unknown"}
                 </Text>
               </>
             )}
