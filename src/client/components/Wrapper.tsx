@@ -108,22 +108,31 @@ const Wrapper = ({ children }: WrapperProps) => {
           <Group data-container justify="center" display="flex">
             <Box flex={1}>
               <List listStyleType="none" spacing="0.5em" styles={{ item: { lineHeight: 1 } }}>
-                <List.Item>
-                  <a href="mailto:syllabus@case.edu?subject=Syllabus Station">Email</a>
-                </List.Item>
+                {isAuthenticated && (
+                  <List.Item>
+                    <a href="mailto:syllabus@case.edu?subject=Syllabus Station">Email</a>
+                  </List.Item>
+                )}
                 <List.Item>
                   <Link to="https://github.com/rhyderswen/syllabus-station" target="_blank">
                     GitHub
                   </Link>
                 </List.Item>
-                {isAuthenticated && (
-                  <List.Item>
+                <List.Item>
+                  {isAuthenticated ? (
                     <Link to="/logout" target="_parent">
                       Log Out
                       {isAdmin && " (Admin)"}
                     </Link>
-                  </List.Item>
-                )}
+                  ) : (
+                    <Link
+                      to={`/login?returnTo=${encodeURIComponent(location.pathname)}`}
+                      target="_parent"
+                    >
+                      Log In
+                    </Link>
+                  )}
+                </List.Item>
               </List>
             </Box>
             <Box flex={2} lh={1}>
