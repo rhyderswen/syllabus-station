@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
+    "check-titles": "tsx src/server/scripts/checkTitles.ts",
     "dev": "concurrently -n app,db -c cyan,green \"pnpm run dev:client\" \"pnpm run prisma:dev\"",
     "dev:client": "nodemon -w src/server -x tsx src/server/main.ts",
     "prepare": "husky",
@@ -44,7 +45,7 @@
     "react-error-boundary": "^6.1.6",
     "react-hot-toast": "^2.6.1",
     "react-pdf": "^11.0.0",
-    "react-router": "^8.4.0",
+    "react-router": "^8.5.5",
     "tsx": "^4.19.3",
     "typescript": "^5.8.3",
     "vite-express": "*"
@@ -62,6 +63,7 @@
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
     "@vitejs/plugin-react": "^4.4.1",
+    "cheerio": "^1.2.0",
     "concurrently": "^10.0.6",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
