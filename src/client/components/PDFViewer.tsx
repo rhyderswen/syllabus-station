@@ -9,6 +9,7 @@ import {
   MagnifyingGlassMinusIcon,
   MagnifyingGlassPlusIcon,
   TrashIcon,
+  WarningIcon,
 } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import workerSrc from "pdfjs-dist/build/pdf.worker.min.mjs?url";
@@ -221,10 +222,10 @@ const PDFViewer = ({ opened, close, syllabus }: PDFViewerProps) => {
               <ArrowSquareOutIcon size={18} weight="bold" />
             </Toolbar.Toggle>
 
-            {isAdmin && (
-              <>
-                <Toolbar.Divider />
+            <Toolbar.Divider />
 
+            {isAdmin ? (
+              <>
                 <Toolbar.ToggleGroup type="single" value={null}>
                   <Toolbar.ToggleItem
                     value="delete"
@@ -248,6 +249,16 @@ const PDFViewer = ({ opened, close, syllabus }: PDFViewerProps) => {
                   {syllabus?.uploader ?? "Unknown"}
                 </Text>
               </>
+            ) : (
+              <Toolbar.Toggle
+                component="a"
+                title="Report Syllabus"
+                href={`mailto:syllabus@case.edu?subject=Syllabus Station Report&body=${encodeURIComponent(syllabus?.filename ?? "")} - ${syllabus?.id}%0D%0A%0D%0AReason for reporting:`}
+                target="_blank"
+                className="toolbar-button danger-button"
+              >
+                <WarningIcon size={18} weight="bold" />
+              </Toolbar.Toggle>
             )}
           </Toolbar>
         )}
