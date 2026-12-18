@@ -3,6 +3,7 @@ import express, { ErrorRequestHandler } from "express";
 import multer, { memoryStorage } from "multer";
 
 import { getReqUser, reqIsAdmin, reqIsBanned } from "#/util/checkReq";
+import { catalogCodeExists, catalogCodeExistsMultiple } from "#/util/dupes";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomUUID } from "node:crypto";
 import { prismaGlobal } from "~/sharedDb";
@@ -205,27 +206,14 @@ router.post("/upload", upload.single("file"), async (req, res) => {
   });
 
   if (!course) {
-    const courses = await prismaGlobal.course.findMany({
-      where: { OR: [{ catalogCode }, { aliases: { some: { catalogCode } } }] },
-    });
-
-    if (courses.length > 0) {
+    if (await catalogCodeExists(catalogCode)) {
       return res
         .status(409)
         .send("A course with this catalog code already exists. Please use its ID instead.");
     }
 
-    if (aliasesProvided) {
-      const aliasesTaken = await prismaGlobal.course.findFirst({
-        where: {
-          OR: [
-            { catalogCode: { in: formattedAliases } },
-            { aliases: { some: { catalogCode: { in: formattedAliases } } } },
-          ],
-        },
-      });
-
-      if (aliasesTaken) return res.status(409).send("An alias is already used by another course.");
+    if (await catalogCodeExistsMultiple(formattedAliases)) {
+      return res.status(409).send("An alias is already used by another course.");
     }
 
     courseID = randomUUID();
@@ -315,7 +303,7 @@ router.delete("/delete", async (req, res) => {
       },
     });
     await S3Global.send(request);
-    res.status(204).send("File deleted.");
+    res.sendStatus(204);
   } catch (error) {
     console.error(error);
     res.status(500).send("Server error.");

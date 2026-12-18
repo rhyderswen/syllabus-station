@@ -1,3 +1,5 @@
+import { catalogCodeRegex, catalogCodeWithTitleRegex } from "./types";
+
 export function formatCourseCode(courseCode: string): string {
   courseCode = courseCode.replace(/\s+/g, " ").trim();
   const match = new RegExp(/^([A-Za-z]{4})\s?(\d{1,4}[A-Za-z]?)$/).exec(courseCode);
@@ -72,4 +74,17 @@ export function formatCourseCodeForURL(courseCode: string): string {
 
 export function parseCourseCodeFromURL(courseCode: string): string {
   return courseCode.replaceAll("_", " ");
+}
+
+export function parseCourseTitle(value: string) {
+  const match = catalogCodeWithTitleRegex.exec(value.trim());
+
+  if (!match || !catalogCodeRegex.test(match[1])) {
+    return null;
+  }
+
+  return {
+    catalogCode: formatCourseCode(match[1]),
+    title: match[2].trim(),
+  };
 }

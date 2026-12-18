@@ -54,7 +54,7 @@ function FormSearchBar({
     onDropdownClose: () => combobox.resetSelectedOption(),
   });
 
-  const searchQuery = value.trim().replace(/:/g, "");
+  const searchQuery = value.trim().replaceAll(":", "");
 
   useEffect(() => {
     combobox.updateSelectedOptionIndex();

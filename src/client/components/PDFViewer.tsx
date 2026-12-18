@@ -171,7 +171,7 @@ const PDFViewer = ({ opened, close, syllabus }: PDFViewerProps) => {
       }}
     >
       <Box pos="relative">
-        {syllabus && numPages > 0 && (
+        {(isAdmin || (syllabus && numPages > 0)) && (
           <Toolbar
             w="fit-content"
             size="lg"
@@ -214,7 +214,7 @@ const PDFViewer = ({ opened, close, syllabus }: PDFViewerProps) => {
 
             <Toolbar.Toggle
               component="a"
-              href={syllabus.pdfLink}
+              href={syllabus?.pdfLink}
               target="_blank"
               className="toolbar-button"
             >
@@ -245,7 +245,7 @@ const PDFViewer = ({ opened, close, syllabus }: PDFViewerProps) => {
                 </Toolbar.ToggleGroup>
 
                 <Text size="sm" mr={6}>
-                  {syllabus.uploader ?? "Uknown"}
+                  {syllabus?.uploader ?? "Unknown"}
                 </Text>
               </>
             )}

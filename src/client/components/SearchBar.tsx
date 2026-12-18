@@ -39,7 +39,7 @@ function SearchBar({ onSubmit, onChange, ref, ...textInputProps }: SearchBarProp
   const { isAuthenticated } = useAuth();
   const isMobile = useMediaQuery("(max-width: 767px)");
 
-  const searchQuery = value.trim().replace(/:/g, "");
+  const searchQuery = value.trim().replaceAll(":", "");
   const [debouncedSearchQuery] = useDebouncedValue(searchQuery, 300);
 
   const { data: courses = [], isFetching } = useQuery({

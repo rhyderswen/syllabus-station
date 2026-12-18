@@ -77,7 +77,7 @@ const Wrapper = ({ children }: WrapperProps) => {
               placeholder="Search for a course..."
               disabled={isBanned}
               onSubmit={(course) => {
-                navigate(`/course/${formatCourseCodeForURL(course.catalogCode)}`);
+                void navigate(`/course/${formatCourseCodeForURL(course.catalogCode)}`);
               }}
               ref={searchBarRef}
             />
@@ -106,18 +106,21 @@ const Wrapper = ({ children }: WrapperProps) => {
             <Box flex={1}>
               <List listStyleType="none" spacing="0.5em" styles={{ item: { lineHeight: 1 } }}>
                 <List.Item>
+                  <a href="mailto:syllabus@case.edu?subject=Syllabus Station">Email</a>
+                </List.Item>
+                <List.Item>
                   <Link to="https://github.com/rhyderswen/syllabus-station" target="_blank">
-                    GitHub (Contact/Contribute)
+                    GitHub
                   </Link>
                 </List.Item>
                 {isAuthenticated && (
                   <List.Item>
                     <Link to="/logout" target="_parent">
                       Log Out
+                      {isAdmin && " (Admin)"}
                     </Link>
                   </List.Item>
                 )}
-                {isAdmin && <List.Item>Hi Admin!</List.Item>}
               </List>
             </Box>
             <Box flex={2} lh={1}>
