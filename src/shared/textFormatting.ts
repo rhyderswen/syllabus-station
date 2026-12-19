@@ -38,18 +38,18 @@ const LOWERCASE_WORDS = new Set([
   "with",
 ]);
 const UPPERCASE_WORDS = new Set([
-  "I",
-  "II",
-  "III",
-  "IV",
-  "BA",
-  "BS",
-  "MA",
-  "MS",
-  "MBA",
-  "AI",
-  "ML",
-  "CWRU",
+  "i",
+  "ii",
+  "iii",
+  "iv",
+  "ba",
+  "bs",
+  "ma",
+  "ms",
+  "mba",
+  "ai",
+  "ml",
+  "cwru",
 ]);
 
 export function formatName(title: string): string {
