@@ -9,6 +9,7 @@ import {
   MagnifyingGlassMinusIcon,
   MagnifyingGlassPlusIcon,
   TrashIcon,
+  WarningIcon,
 } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import workerSrc from "pdfjs-dist/build/pdf.worker.min.mjs?url";
@@ -194,6 +195,7 @@ const PDFViewer = ({ opened, close, syllabus }: PDFViewerProps) => {
             <Toolbar.ToggleGroup type="single" value={null}>
               <Toolbar.ToggleItem
                 value="zoomOut"
+                title="Zoom Out"
                 onClick={() => setScale((prev) => Math.max(0.5, prev - 0.5))}
                 className="toolbar-button"
                 disabled={scale <= 0.5}
@@ -202,6 +204,7 @@ const PDFViewer = ({ opened, close, syllabus }: PDFViewerProps) => {
               </Toolbar.ToggleItem>
               <Toolbar.ToggleItem
                 value="zoomIn"
+                title="Zoom In"
                 onClick={() => setScale((prev) => Math.min(2.5, prev + 0.5))}
                 className="toolbar-button"
                 disabled={scale >= 2.5}
@@ -214,6 +217,7 @@ const PDFViewer = ({ opened, close, syllabus }: PDFViewerProps) => {
 
             <Toolbar.Toggle
               component="a"
+              title="Open in New Tab"
               href={syllabus?.pdfLink}
               target="_blank"
               className="toolbar-button"
@@ -221,10 +225,10 @@ const PDFViewer = ({ opened, close, syllabus }: PDFViewerProps) => {
               <ArrowSquareOutIcon size={18} weight="bold" />
             </Toolbar.Toggle>
 
-            {isAdmin && (
-              <>
-                <Toolbar.Divider />
+            <Toolbar.Divider />
 
+            {isAdmin ? (
+              <>
                 <Toolbar.ToggleGroup type="single" value={null}>
                   <Toolbar.ToggleItem
                     value="delete"
@@ -248,6 +252,16 @@ const PDFViewer = ({ opened, close, syllabus }: PDFViewerProps) => {
                   {syllabus?.uploader ?? "Unknown"}
                 </Text>
               </>
+            ) : (
+              <Toolbar.Toggle
+                component="a"
+                title="Report Syllabus"
+                href={`mailto:syllabus@case.edu?subject=Syllabus Station Report&body=Reported Syllabus: ${encodeURIComponent(syllabus?.filename ?? "")} - ${syllabus?.id}%0D%0A%0D%0AReason for reporting:`}
+                target="_blank"
+                className="toolbar-button danger-button"
+              >
+                <WarningIcon size={18} weight="bold" />
+              </Toolbar.Toggle>
             )}
           </Toolbar>
         )}

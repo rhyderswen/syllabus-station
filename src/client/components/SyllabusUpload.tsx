@@ -7,7 +7,17 @@ import {
   queryClient,
 } from "@/util/api";
 import { addToasts } from "@/util/feedback";
-import { Box, Button, Group, Paper, Select, TagsInput, Text } from "@mantine/core";
+import {
+  Box,
+  Button,
+  Group,
+  Paper,
+  Popover,
+  Select,
+  TagsInput,
+  Text,
+  UnstyledButton,
+} from "@mantine/core";
 import { YearPickerInput } from "@mantine/dates";
 import { useForm } from "@mantine/form";
 import { useDebouncedValue } from "@mantine/hooks";
@@ -370,12 +380,28 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
       </Group>
 
       <Box mt="md">
-        <Text size="sm" fw={500} mb={6}>
-          Syllabus File{" "}
-          <Text span c="red">
-            *
+        <Group justify="space-between">
+          <Text size="sm" fw={500} mb={6}>
+            Syllabus File{" "}
+            <Text span c="red">
+              *
+            </Text>
           </Text>
-        </Text>
+
+          <Popover withArrow shadow="md">
+            <Popover.Target>
+              <UnstyledButton className="blue-link" fz="sm" fw={500} mb={6}>
+                How do I upload a text-only syllabus?
+              </UnstyledButton>
+            </Popover.Target>
+            <Popover.Dropdown>
+              <Text size="sm">
+                Go to the Canvas syllabus page, open the print dialog (ctrl+P / cmd+P), and select
+                "Save as PDF" as the printer.
+              </Text>
+            </Popover.Dropdown>
+          </Popover>
+        </Group>
 
         {form.values.file ? (
           <Paper withBorder p="md" radius="md">
