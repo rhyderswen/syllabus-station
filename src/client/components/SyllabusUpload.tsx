@@ -20,7 +20,7 @@ import {
 } from "@mantine/core";
 import { YearPickerInput } from "@mantine/dates";
 import { useForm } from "@mantine/form";
-import { useDebouncedValue } from "@mantine/hooks";
+import { useDebouncedValue, useMediaQuery } from "@mantine/hooks";
 import { FileIcon, UploadSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
@@ -41,6 +41,7 @@ interface SyllabusUploadProps {
 }
 
 const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
+  const isMobile = useMediaQuery("(max-width: 767px)");
   const currentSemester = dayjs().month() < 5 ? "Spring" : dayjs().month() < 7 ? "Summer" : "Fall";
 
   const urlCode = useMatch("/course/:courseCode")?.params.courseCode;
@@ -379,18 +380,18 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
         />
       </Group>
 
-      <Box mt="md">
-        <Group justify="space-between">
-          <Text size="sm" fw={500} mb={6}>
+      <Box mt={4}>
+        <Group justify="space-between" mb={4} gap={4}>
+          <Text size="sm" fw={600}>
             Syllabus File{" "}
             <Text span c="red">
               *
             </Text>
           </Text>
 
-          <Popover withArrow shadow="md">
+          <Popover withArrow shadow="md" width="min(400px, calc(100vw - 32px))">
             <Popover.Target>
-              <UnstyledButton className="blue-link" fz="sm" fw={500} mb={6}>
+              <UnstyledButton className="blue-link" fz="sm" fw={500}>
                 How do I upload a text-only syllabus?
               </UnstyledButton>
             </Popover.Target>
@@ -451,7 +452,9 @@ const SyllabusUpload = ({ onClose }: SyllabusUploadProps) => {
             <Text size="sm" fw={500}>
               {isDragActive
                 ? "Drop your syllabus here"
-                : "Drag and drop your syllabus here, or click to browse"}
+                : isMobile
+                  ? "Tap to select your syllabus"
+                  : "Drag and drop your syllabus here, or click to browse"}
             </Text>
 
             <Text size="xs" c="dimmed" mt={6}>
